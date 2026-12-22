@@ -1,0 +1,121 @@
+{
+  "benchmark": "parsebench2-pure-line-121",
+  "data_revision": "66b3830444683607d68ac247b4b0295e101dcc4c",
+  "scorer_commit": "0725051c78b078a533d6c9c1382e70900185ec7e",
+  "n_pages": 121,
+  "n_charts": 254,
+  "n_gt_values": 9625,
+  "scope_note": "Isolates the 121 pure-line PDF pages from ParseBench 2's 568-page charts split and scores all 10 systems using the unmodified upstream chart_next.py.",
+  "systems": [
+    {
+      "label": "LlamaParse (Agentic Plus)",
+      "note": "Highest overall ParseBench 2 score",
+      "is_deepchart": false,
+      "pure_line_121": 92.45,
+      "single_line_71": 93.07,
+      "single_unlab_63": 93.85,
+      "multi_line_50": 91.56,
+      "median_latency_s": 25.64,
+      "cost_per_page_usd": 0.05625
+    },
+    {
+      "label": "DeepChart",
+      "note": "Dedicated 2D line-chart extractor",
+      "is_deepchart": true,
+      "pure_line_121": 88.23,
+      "single_line_71": 92.09,
+      "single_unlab_63": 92.57,
+      "multi_line_50": 82.75,
+      "median_latency_s": 10.34,
+      "cost_per_page_usd": 0.00349
+    },
+    {
+      "label": "Reducto (agentic)",
+      "note": "",
+      "is_deepchart": false,
+      "pure_line_121": 84.43,
+      "single_line_71": 89.2,
+      "single_unlab_63": 89.59,
+      "multi_line_50": 77.67,
+      "median_latency_s": 14.56,
+      "cost_per_page_usd": 0.03
+    },
+    {
+      "label": "Pulse (Ultra 2)",
+      "note": "",
+      "is_deepchart": false,
+      "pure_line_121": 81.16,
+      "single_line_71": 88.54,
+      "single_unlab_63": 89.01,
+      "multi_line_50": 70.69,
+      "median_latency_s": 30.87,
+      "cost_per_page_usd": 0.015
+    },
+    {
+      "label": "Extend (Parse Light)",
+      "note": "",
+      "is_deepchart": false,
+      "pure_line_121": 80.61,
+      "single_line_71": 89.49,
+      "single_unlab_63": 89.15,
+      "multi_line_50": 68.01,
+      "median_latency_s": 10.57,
+      "cost_per_page_usd": 0.00625
+    },
+    {
+      "label": "Extend (Parse 2)",
+      "note": "",
+      "is_deepchart": false,
+      "pure_line_121": 79.37,
+      "single_line_71": 87.05,
+      "single_unlab_63": 86.58,
+      "multi_line_50": 68.47,
+      "median_latency_s": 16.57,
+      "cost_per_page_usd": 0.025
+    },
+    {
+      "label": "LlamaParse (Agentic)",
+      "note": "",
+      "is_deepchart": false,
+      "pure_line_121": 69.78,
+      "single_line_71": 77.22,
+      "single_unlab_63": 76.91,
+      "multi_line_50": 59.21,
+      "median_latency_s": 3.43,
+      "cost_per_page_usd": 0.0125
+    },
+    {
+      "label": "Reducto (r-1)",
+      "note": "",
+      "is_deepchart": false,
+      "pure_line_121": 69.71,
+      "single_line_71": 75.44,
+      "single_unlab_63": 76.39,
+      "multi_line_50": 61.57,
+      "median_latency_s": 2.15,
+      "cost_per_page_usd": 0.01
+    },
+    {
+      "label": "GPT-6.2 sol (medium)",
+      "note": "",
+      "is_deepchart": false,
+      "pure_line_121": 63.51,
+      "single_line_71": 70.83,
+      "single_unlab_63": 72.68,
+      "multi_line_50": 53.13,
+      "median_latency_s": 18.33,
+      "cost_per_page_usd": 0.01881
+    },
+    {
+      "label": "Claude Opus 5.5",
+      "note": "",
+      "is_deepchart": false,
+      "pure_line_121": 51.61,
+      "single_line_71": 61.21,
+      "single_unlab_63": 62.44,
+      "multi_line_50": 37.98,
+      "median_latency_s": 12.05,
+      "cost_per_page_usd": 0.0451
+    }
+  ]
+}

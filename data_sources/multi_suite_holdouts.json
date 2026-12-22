@@ -1,0 +1,45 @@
+{
+  "system": "DeepChart",
+  "suites": [
+    {
+      "suite": "Full Scientific Suite (n=2,000)",
+      "n": 2000,
+      "valid": 2000,
+      "primary_metric": "ChartInfo 6b: 95.12%",
+      "f1_h5_pct": 91.36,
+      "nmae_pen_pct": 1.99,
+      "mean_latency_s": 2.49,
+      "notes": "1,912 functional + 88 non-functional curves. Reference: GPT 6.2 Astra (Max) 96.23% CI / 93.34% F1@5 at 491.0 s & $0.992/chart."
+    },
+    {
+      "suite": "Unseen Fresh Holdout (n=128)",
+      "n": 128,
+      "valid": 128,
+      "primary_metric": "ChartInfo 6b: 99.75%",
+      "f1_h5_pct": 98.0,
+      "nmae_pen_pct": 0.53,
+      "mean_latency_s": 2.4,
+      "notes": "Out-of-sample scientific recipes evaluated strictly blind."
+    },
+    {
+      "suite": "Health & Finance Blind Split (n=100)",
+      "n": 100,
+      "valid": 100,
+      "primary_metric": "HF-Sim b1: 94.07%",
+      "f1_h5_pct": null,
+      "nmae_pen_pct": 4.54,
+      "mean_latency_s": 2.96,
+      "notes": "Health 96.35% · Finance 91.78%. Reference: GPT 6.2 Astra (Max) 85.73% overall."
+    },
+    {
+      "suite": "ICDAR / ICPR 2022 Blind Test (n=280)",
+      "n": 280,
+      "valid": 279,
+      "primary_metric": "ChartInfo 6b: 82.84%",
+      "f1_h5_pct": 63.12,
+      "nmae_pen_pct": 13.17,
+      "mean_latency_s": 1.83,
+      "notes": "Legacy low-resolution publication plots."
+    }
+  ]
+}
