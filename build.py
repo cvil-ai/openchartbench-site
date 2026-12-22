@@ -639,6 +639,9 @@ def render_page_shell(
   <meta name="description" content="{esc(description)}" />
   <link rel="canonical" href="{esc(canonical_url)}" />
   <link rel="alternate" type="text/markdown" href="{esc(md_url)}" title="Markdown mirror" />
+  <link rel="icon" href="{rel_root}favicon.ico?v=2" sizes="any" />
+  <link rel="icon" type="image/svg+xml" href="{rel_root}favicon.svg?v=2" />
+  <link rel="apple-touch-icon" href="{rel_root}apple-touch-icon.png" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="{esc(SITE_NAME)}" />
   <meta property="og:title" content="{esc(title)}" />
@@ -2226,6 +2229,7 @@ def audit_dist(dist_dir: Path) -> None:
         "assets/main.js",
         "assets/explorer.js",
         "assets/arena.js",
+        "favicon.ico", "favicon.svg", "apple-touch-icon.png",
         "llms.txt", "robots.txt", "sitemap.xml", "CNAME", ".nojekyll", f"{INDEXNOW_KEY}.txt",
     ]
     for rel in required:
@@ -2249,6 +2253,9 @@ def build_site(domain: str, verify: bool = False) -> None:
 
     for asset_name in ("style.css", "main.js", "explorer.js", "arena.js"):
         shutil.copy2(ASSETS_DIR / asset_name, DIST_DIR / "assets" / asset_name)
+
+    for icon_name in ("favicon.ico", "favicon.svg", "apple-touch-icon.png"):
+        shutil.copy2(ASSETS_DIR / icon_name, DIST_DIR / icon_name)
 
     for fname in ("parsers_leaderboard.json", "leaderboard_vlm.json", "per_chart_190.json", "arena_samples.json", "parsebench2_121.json"):
         shutil.copy2(DATA_SOURCES_DIR / fname, DIST_DIR / "data" / fname)
