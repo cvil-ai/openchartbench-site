@@ -647,7 +647,7 @@ def render_page_shell(
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="{esc(title)}" />
   <meta name="twitter:description" content="{esc(description)}" />
-  <link rel="stylesheet" href="{rel_root}assets/style.css?v=2" />
+  <link rel="stylesheet" href="{rel_root}assets/style.css?v=3" />
   {extra_head}
 </head>
 <body>
@@ -1030,7 +1030,8 @@ def build_home(domain: str, data: dict[str, Any]) -> tuple[str, str]:
         </p>
 
         <div class="figure-card">
-          {dumbbell_svg}
+          <div class="mobile-scroll-cue">&larr; Swipe figure horizontally to inspect &rarr;</div>
+          <div class="figure-svg-scroll">{dumbbell_svg}</div>
           <p class="figure-takeaway">
             Commercial document parsers score <strong>82–91%</strong> on coarse metrics, then drop by <strong>16 to 37 percentage points</strong> when measured on tight curve fidelity—because table-based parsers emit only <strong>6–11 median guessed points per curve</strong>.
             <strong>DeepChart</strong> holds <strong>96.4% → 94.7%</strong> (<strong>0.68%</strong> numerical error) with <strong>677</strong> median points per curve.
@@ -1046,7 +1047,7 @@ def build_home(domain: str, data: dict[str, Any]) -> tuple[str, str]:
           <div>
             <div class="chapter-eyebrow">03 · Finding 2</div>
             <h2>Accuracy vs. Cost &amp; Speed across all 38 systems</h2>
-            <p class="section-desc">Hover any dot to inspect exact scores, speed, and public API price for all 38 evaluated models and parsers.</p>
+            <p class="section-desc">Hover or tap any dot to inspect exact scores, speed, and public API price for all 38 evaluated models and parsers.</p>
           </div>
           <div class="pill-group" role="group" aria-label="Pareto view">
             <button class="pill active" data-pareto-mode="f1_cost">Tight Fidelity vs. Cost</button>
@@ -1056,6 +1057,7 @@ def build_home(domain: str, data: dict[str, Any]) -> tuple[str, str]:
         </div>
 
         <div class="figure-card">
+          <div class="mobile-scroll-cue">&larr; Swipe chart horizontally to inspect &rarr;</div>
           <div id="plot-unified" class="plot-svg-wrap"></div>
           <div class="plot-legend">
             <span class="legend-item"><span class="legend-dot diamond" style="background:#059669"></span>DeepChart</span>
@@ -1303,8 +1305,8 @@ def build_try(domain: str, data: dict[str, Any]) -> tuple[str, str]:
     <section class="section">
       <div class="container">
         <div class="tabs-nav" role="tablist">
-          <button class="tab-btn active" data-tab="upload" role="tab">Test Your Own Charts (20 Free/Day)</button>
-          <button class="tab-btn" data-tab="arena" role="tab">Blind Head-to-Head Arena (Live 5-Parser Battles) <span class="tab-count">12</span></button>
+          <button class="tab-btn active" data-tab="upload" role="tab">Your Charts (20 Free/Day)</button>
+          <button class="tab-btn" data-tab="arena" role="tab">Blind Arena (5 Parsers) <span class="tab-count">12</span></button>
         </div>
 
         <!-- TAB A: Custom 20-Chart Batch Uploader -->
@@ -1398,7 +1400,7 @@ def build_try(domain: str, data: dict[str, Any]) -> tuple[str, str]:
             Loading 12 real multi-provider battles…
           </div>
           <p style="font-size:12.4px;color:var(--ink-muted);margin-top:10px;">
-            Keyboard shortcuts: <code>A</code> Solution A wins · <code>B</code> Solution B wins · <code>T</code> Tie · <code>M</code> Both missed · <code>←</code>/<code>→</code> Navigate.
+            <span class="arena-shortcuts-line">Keyboard shortcuts: <code>A</code> Solution A wins · <code>B</code> Solution B wins · <code>T</code> Tie · <code>M</code> Both missed · <code>←</code>/<code>→</code> Navigate. </span>
             The 12-chart Arena pack includes real charts where Reducto, LlamaParse, and Extend outperform DeepChart.
           </p>
         </div>
