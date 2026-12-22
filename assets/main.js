@@ -542,9 +542,115 @@
     }
   }
 
+  function initHeroCanvas() {
+    const canvas = document.getElementById("ocb-hero-canvas");
+    if (!canvas || !canvas.getContext) return;
+    const ctx = canvas.getContext("2d", { alpha: true });
+    const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let w = 0, h = 0, dpr = 1;
+    const mouse = { x: -9999, y: -9999 };
+    const target = { x: -9999, y: -9999 };
+    const curves = [
+      { rgb: [79, 70, 229], a: 0.13, base: 0.30, amp: 28, phase: 0.2 },
+      { rgb: [5, 150, 105], a: 0.14, base: 0.56, amp: 34, phase: 1.7 },
+      { rgb: [217, 119, 6], a: 0.10, base: 0.78, amp: 22, phase: 3.1 }
+    ];
+
+    function resize() {
+      const rect = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : { width: window.innerWidth, height: 420 };
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = Math.max(320, Math.floor(rect.width));
+      h = Math.max(260, Math.floor(rect.height));
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener("resize", resize, { passive: true });
+    if (canvas.parentElement) {
+      canvas.parentElement.addEventListener("mousemove", (e) => {
+        if (reduced) return;
+        const r = canvas.getBoundingClientRect();
+        target.x = e.clientX - r.left;
+        target.y = e.clientY - r.top;
+      }, { passive: true });
+      canvas.parentElement.addEventListener("mouseleave", () => {
+        target.x = -9999;
+        target.y = -9999;
+      }, { passive: true });
+    }
+
+    resize();
+    let t = 0;
+
+    function wave(x, z) {
+      return Math.sin(x * 0.65 + z) + Math.sin(x * 1.55 + z * 1.4) * 0.45 + Math.sin(x * 3.0 + z * 0.5) * 0.16;
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      mouse.x += (target.x - mouse.x) * 0.07;
+      mouse.y += (target.y - mouse.y) * 0.07;
+
+      const segs = 100;
+      ctx.lineWidth = 1.35;
+      for (let c = 0; c < curves.length; c++) {
+        const cv = curves[c];
+        ctx.beginPath();
+        ctx.strokeStyle = `rgba(${cv.rgb[0]},${cv.rgb[1]},${cv.rgb[2]},${cv.a})`;
+        const by = h * cv.base;
+        for (let i = 0; i <= segs; i++) {
+          const nx = i / segs;
+          const px = nx * w;
+          const taper = Math.sin(nx * Math.PI);
+          let py = by + wave(nx * 5.0, t * 0.45 + cv.phase) * (cv.amp * taper);
+          if (!reduced && mouse.x > -500) {
+            const dist = Math.hypot(px - mouse.x, py - mouse.y);
+            if (dist < 180) {
+              py += (1 - dist / 180) * 14 * Math.sin(dist * 0.05 - t * 2.0);
+            }
+          }
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Subtle calibrated sample tick dots along each curve
+        ctx.fillStyle = `rgba(${cv.rgb[0]},${cv.rgb[1]},${cv.rgb[2]},${(cv.a * 1.9).toFixed(3)})`;
+        for (let k = 1; k <= 5; k++) {
+          const nx = k / 6;
+          const px = nx * w;
+          const py = by + wave(nx * 5.0, t * 0.45 + cv.phase) * (cv.amp * Math.sin(nx * Math.PI));
+          ctx.beginPath();
+          ctx.arc(px, py, 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      if (!reduced && mouse.x > 0 && mouse.x < w && mouse.y > 0 && mouse.y < h) {
+        ctx.strokeStyle = "rgba(79, 70, 229, 0.16)";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 4]);
+        ctx.beginPath();
+        ctx.moveTo(mouse.x, 0);
+        ctx.lineTo(mouse.x, h);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      if (!reduced) {
+        t += 0.009;
+        requestAnimationFrame(draw);
+      }
+    }
+
+    draw();
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     initCopyButtons();
     initTabs();
+    initHeroCanvas();
     if (window.OCB_DATA) {
       initPareto(window.OCB_DATA);
       initCollapsibleTables(window.OCB_DATA);

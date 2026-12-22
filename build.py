@@ -647,7 +647,10 @@ def render_page_shell(
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="{esc(title)}" />
   <meta name="twitter:description" content="{esc(description)}" />
-  <link rel="stylesheet" href="{rel_root}assets/style.css?v=3" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="{rel_root}assets/style.css?v=4" />
   {extra_head}
 </head>
 <body>
@@ -730,7 +733,7 @@ def render_page_shell(
     </div>
   </footer>
 
-  <script src="{rel_root}assets/main.js"></script>
+  <script src="{rel_root}assets/main.js?v=4"></script>
   {extra_scripts}
 </body>
 </html>
@@ -941,18 +944,104 @@ def build_home(domain: str, data: dict[str, Any]) -> tuple[str, str]:
 
     body_html = f"""
     <!-- HERO -->
-    <section class="hero">
-      <div class="container">
-        <div class="eyebrow">Open Benchmark · Scientific &amp; Financial Charts</div>
-        <h1>Can AI actually read the numbers inside a chart?</h1>
-        <p class="hero-lead">
-          OpenChartBench tests <strong>38 AI models and document parsers</strong> on recovering exact numerical data from
-          <strong>190 real-style scientific &amp; financial line charts</strong> (sampled from a 2,000-chart corpus built from 112 scientific recipes across 8 disciplines).
-        </p>
-        <div class="hero-actions">
-          <a href="try/" class="btn btn-emerald">Test on Your Own 20 Charts (Free) →</a>
-          <a href="paper/" class="btn btn-primary">Read the Paper (arXiv)</a>
-          <a href="{esc(GITHUB_HARNESS_URL)}" class="btn" target="_blank" rel="noopener">Open-Source Repo &amp; Data ↗</a>
+    <section class="hero hero-home">
+      <canvas id="ocb-hero-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>Open Benchmark · Scientific &amp; Financial Charts</div>
+          <h1>Can AI actually read the numbers inside a chart?</h1>
+          <p class="hero-lead">
+            OpenChartBench tests <strong>38 AI models and document parsers</strong> on recovering exact numerical data from
+            <strong>190 real-style scientific &amp; financial line charts</strong> (sampled from a 2,000-chart corpus built from 112 scientific recipes across 8 disciplines).
+          </p>
+          <div class="hero-actions">
+            <a href="try/" class="btn btn-emerald">Test on Your Own 20 Charts (Free) →</a>
+            <a href="paper/" class="btn btn-primary">Read the Paper (arXiv)</a>
+            <a href="{esc(GITHUB_HARNESS_URL)}" class="btn" target="_blank" rel="noopener">Open-Source Repo &amp; Data ↗</a>
+          </div>
+        </div>
+
+        <div class="hero-viz-card" aria-hidden="true">
+          <div class="hero-viz-head">
+            <span class="hero-viz-title">GROUND TRUTH vs. EXTRACTED CURVES</span>
+            <span class="hero-viz-badge">±0.5% Tolerance</span>
+          </div>
+          <svg class="hero-viz-svg" viewBox="0 0 420 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="ocbAreaEm" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#059669" stop-opacity="0.16" />
+                <stop offset="100%" stop-color="#059669" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="ocbScanFill" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#4f46e5" stop-opacity="0" />
+                <stop offset="100%" stop-color="#4f46e5" stop-opacity="0.11" />
+              </linearGradient>
+            </defs>
+            <!-- Calibrated scientific grid -->
+            <g stroke="#e2e8f0" stroke-width="1">
+              <line x1="42" y1="24" x2="396" y2="24" />
+              <line x1="42" y1="68" x2="396" y2="68" stroke-dasharray="3 4" />
+              <line x1="42" y1="112" x2="396" y2="112" stroke-dasharray="3 4" />
+              <line x1="42" y1="156" x2="396" y2="156" stroke-dasharray="3 4" />
+              <line x1="42" y1="194" x2="396" y2="194" stroke="#cbd5e1" />
+              <line x1="42" y1="20" x2="42" y2="194" stroke="#cbd5e1" />
+              <line x1="130" y1="24" x2="130" y2="194" stroke-dasharray="3 5" />
+              <line x1="218" y1="24" x2="218" y2="194" stroke-dasharray="3 5" />
+              <line x1="306" y1="24" x2="306" y2="194" stroke-dasharray="3 5" />
+              <line x1="396" y1="24" x2="396" y2="194" stroke-dasharray="3 5" />
+            </g>
+            <!-- Axis ticks -->
+            <g font-family="JetBrains Mono, monospace" font-size="9" fill="#64748b">
+              <text x="34" y="28" text-anchor="end">1.0</text>
+              <text x="34" y="116" text-anchor="end">0.5</text>
+              <text x="34" y="196" text-anchor="end">0.0</text>
+              <text x="42" y="210">0</text>
+              <text x="124" y="210">25</text>
+              <text x="212" y="210">50</text>
+              <text x="300" y="210">75</text>
+              <text x="382" y="210">100</text>
+            </g>
+            <!-- Tight tolerance band around Ground Truth -->
+            <path d="M46 168 C82 160, 108 82, 146 66 C182 50, 206 128, 248 118 C288 108, 316 38, 356 44 C374 47, 386 64, 394 74" stroke="#059669" stroke-opacity="0.14" stroke-width="11" stroke-linecap="round" />
+            <path d="M46 168 C82 160, 108 82, 146 66 C182 50, 206 128, 248 118 C288 108, 316 38, 356 44 C374 47, 386 64, 394 74 L394 194 L46 194 Z" fill="url(#ocbAreaEm)" />
+            <!-- Ground Truth reference curve -->
+            <path d="M46 168 C82 160, 108 82, 146 66 C182 50, 206 128, 248 118 C288 108, 316 38, 356 44 C374 47, 386 64, 394 74" stroke="#0f172a" stroke-opacity="0.28" stroke-width="3.2" stroke-linecap="round" />
+            <!-- Sparse parser chord guess (cuts across peaks!) -->
+            <polyline points="46,168 116,104 176,94 252,120 330,78 394,74" stroke="#d97706" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round" />
+            <g fill="#ffffff" stroke="#d97706" stroke-width="1.8">
+              <circle cx="116" cy="104" r="3.2" />
+              <circle cx="176" cy="94" r="3.2" />
+              <circle cx="252" cy="120" r="3.2" />
+              <circle cx="330" cy="78" r="3.2" />
+            </g>
+            <!-- High-fidelity extracted curve hugging ground truth -->
+            <path d="M46 168 C82 160, 108 82, 146 66 C182 50, 206 128, 248 118 C288 108, 316 38, 356 44 C374 47, 386 64, 394 74" stroke="#059669" stroke-width="2.2" stroke-linecap="round" />
+            <g fill="#059669" stroke="#ffffff" stroke-width="1.2">
+              <circle cx="88" cy="134" r="2.8" />
+              <circle class="ocb-pulse" cx="146" cy="66" r="3.8" />
+              <circle cx="196" cy="96" r="2.8" />
+              <circle cx="248" cy="118" r="3.2" />
+              <circle cx="300" cy="74" r="2.8" />
+              <circle class="ocb-pulse-2" cx="356" cy="44" r="3.8" />
+            </g>
+            <!-- Residual error callout on missed peak -->
+            <line x1="146" y1="68" x2="146" y2="99" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="2 2" />
+            <rect x="152" y="128" width="110" height="20" rx="5" fill="#fffbeb" stroke="#fde68a" />
+            <text x="160" y="141" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600" fill="#b45309">Sparse: 6–11 pts</text>
+            <rect x="242" y="16" width="144" height="20" rx="5" fill="#ecfdf5" stroke="#a7f3d0" />
+            <text x="250" y="29" font-family="JetBrains Mono, monospace" font-size="9" font-weight="600" fill="#047857">Tight F1@5 · 94.7%</text>
+            <!-- Sweeping evaluation caliper bar -->
+            <g class="ocb-scan-x">
+              <rect x="74" y="22" width="28" height="172" fill="url(#ocbScanFill)" />
+              <line x1="102" y1="22" x2="102" y2="194" stroke="#4f46e5" stroke-opacity="0.6" stroke-width="1.3" stroke-dasharray="3 3" />
+            </g>
+          </svg>
+          <div class="hero-viz-foot">
+            <span><strong>38</strong> systems</span>
+            <span><strong>190</strong> charts</span>
+            <span><strong>8</strong> disciplines</span>
+            <span><strong>CC BY 4.0</strong></span>
+          </div>
         </div>
       </div>
     </section>
@@ -967,7 +1056,7 @@ def build_home(domain: str, data: dict[str, Any]) -> tuple[str, str]:
         </p>
 
         <div class="metric-cards">
-          <div class="metric-card">
+          <div class="metric-card metric-card-slate">
             <div class="metric-card-top">
               <span class="metric-icon" aria-hidden="true">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -982,7 +1071,7 @@ def build_home(domain: str, data: dict[str, Any]) -> tuple[str, str]:
             <p class="metric-hint">The standard benchmark score—useful as a baseline, but forgiving even if a system only guesses a few sparse points.</p>
           </div>
 
-          <div class="metric-card">
+          <div class="metric-card metric-card-emerald">
             <div class="metric-card-top">
               <span class="metric-icon" aria-hidden="true">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -997,7 +1086,7 @@ def build_home(domain: str, data: dict[str, Any]) -> tuple[str, str]:
             <p class="metric-hint">Catches models that guess only 6–13 sparse points, cut corners across log axes, or clip sharp peaks.</p>
           </div>
 
-          <div class="metric-card">
+          <div class="metric-card metric-card-crimson">
             <div class="metric-card-top">
               <span class="metric-icon" aria-hidden="true">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -1021,7 +1110,7 @@ def build_home(domain: str, data: dict[str, Any]) -> tuple[str, str]:
     </section>
 
     <!-- CHAPTER 2: FINDING 1 — THE METRIC ILLUSION (DUMBBELL SVG) -->
-    <section class="section" id="finding-1">
+    <section class="section section-tinted" id="finding-1">
       <div class="container">
         <div class="chapter-eyebrow">02 · Finding 1</div>
         <h2>The Metric Illusion: Coarse scores hide sparse, inaccurate curves</h2>
@@ -1078,7 +1167,7 @@ def build_home(domain: str, data: dict[str, Any]) -> tuple[str, str]:
     </section>
 
     <!-- CHAPTER 4: AT-A-GLANCE RESULTS + EXPANDABLE DEEP DIVES + ARENA CTA -->
-    <section class="section" id="results">
+    <section class="section section-tinted" id="results">
       <div class="container">
         <div class="section-header">
           <div>
@@ -1175,14 +1264,28 @@ def build_home(domain: str, data: dict[str, Any]) -> tuple[str, str]:
 
         <!-- Prominent Interactive Arena Banner -->
         <div class="arena-banner" style="margin-top:26px;">
-          <div>
-            <div class="eyebrow" style="margin-bottom:6px;">Verify on Your Own Data · No Login Required</div>
+          <svg class="arena-banner-fx" viewBox="0 0 420 200" fill="none" aria-hidden="true">
+            <g stroke="#ffffff" stroke-opacity="0.08" stroke-width="1">
+              <line x1="20" y1="40" x2="400" y2="40" />
+              <line x1="20" y1="90" x2="400" y2="90" />
+              <line x1="20" y1="140" x2="400" y2="140" />
+              <line x1="110" y1="20" x2="110" y2="180" stroke-dasharray="3 5" />
+              <line x1="220" y1="20" x2="220" y2="180" stroke-dasharray="3 5" />
+              <line x1="330" y1="20" x2="330" y2="180" stroke-dasharray="3 5" />
+            </g>
+            <path d="M32 152 C92 140, 140 82, 204 70 C264 58, 316 96, 392 34" stroke="#34d399" stroke-opacity="0.65" stroke-width="2.4" />
+            <path d="M32 162 C98 150, 152 118, 214 108 C274 98, 326 116, 392 78" stroke="#818cf8" stroke-opacity="0.5" stroke-width="1.8" stroke-dasharray="5 5" />
+            <circle cx="204" cy="70" r="4" fill="#34d399" />
+            <circle cx="392" cy="34" r="4.5" fill="#34d399" />
+          </svg>
+          <div class="arena-banner-copy">
+            <div class="eyebrow arena-eyebrow" style="margin-bottom:8px;"><span class="eyebrow-dot"></span>Verify on Your Own Data · No Login Required</div>
             <h2>Don't take a table's word for it</h2>
             <p>
               Upload up to <strong>20 of your own charts free</strong> per day to inspect extracted curves visually, or vote blind Solution A vs. Solution B in our live multi-provider Arena to see which parser wins for your eye.
             </p>
           </div>
-          <a href="try/" class="btn btn-emerald">Open 20-Chart Tester &amp; Arena →</a>
+          <a href="try/" class="btn btn-emerald arena-cta-btn">Open 20-Chart Tester &amp; Arena →</a>
         </div>
       </div>
     </section>
