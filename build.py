@@ -2132,6 +2132,8 @@ def build_robots_txt(domain: str) -> str:
 
 def build_sitemap_xml(domain: str) -> str:
     site_url = f"https://{domain}"
+    # Include only canonical indexable HTML pages in Google/Bing sitemap.xml
+    # (.md mirrors, llms.txt, and /data/*.json remain served publicly for agents and the frontend).
     urls = [
         ("/", "1.0", "weekly"),
         ("/try/", "0.95", "weekly"),
@@ -2139,18 +2141,6 @@ def build_sitemap_xml(domain: str) -> str:
         ("/methodology/", "0.85", "monthly"),
         ("/paper/", "0.85", "monthly"),
         ("/submit/", "0.85", "monthly"),
-        ("/index.md", "0.7", "weekly"),
-        ("/try/index.md", "0.7", "weekly"),
-        ("/explorer/index.md", "0.7", "weekly"),
-        ("/methodology/index.md", "0.7", "monthly"),
-        ("/paper/index.md", "0.7", "monthly"),
-        ("/submit/index.md", "0.7", "monthly"),
-        ("/llms.txt", "0.8", "weekly"),
-        ("/data/parsers_leaderboard.json", "0.8", "weekly"),
-        ("/data/leaderboard_vlm.json", "0.8", "weekly"),
-        ("/data/per_chart_190.json", "0.8", "weekly"),
-        ("/data/arena_samples.json", "0.75", "weekly"),
-        ("/data/parsebench2_121.json", "0.8", "weekly"),
     ]
     entries = [
         f"  <url>\n    <loc>{esc(site_url + path)}</loc>\n    <lastmod>{LAST_UPDATED}</lastmod>\n    <changefreq>{freq}</changefreq>\n    <priority>{prio}</priority>\n  </url>"
