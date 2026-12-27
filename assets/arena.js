@@ -30,7 +30,23 @@
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function sanitizeFilename(name) {
+    const cleaned = String(name || "download")
+      .replace(/[^A-Za-z0-9._-]/g, "_")
+      .replace(/^\.+/, "");
+    return cleaned || "download";
+  }
+
+  function csvSafeCell(value) {
+    if (typeof value === "number" && Number.isFinite(value)) return String(value);
+    const s = String(value === null || value === undefined ? "" : value);
+    const isNumeric = /^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?$/.test(s);
+    const safe = /^[=+\-@\t\r]/.test(s) && !isNumeric ? "'" + s : s;
+    return `"${safe.replace(/"/g, '""')}"`;
   }
 
   function svgEl(tag, attrs, text) {
@@ -182,9 +198,11 @@
   function seriesToCsv(seriesList) {
     const rows = ["series,x,y"];
     seriesList.forEach((s) => {
-      const name = `"${String(s.label).replace(/"/g, '""')}"`;
+      const name = csvSafeCell(s.label);
       s.points.forEach((p) => {
-        rows.push(`${name},${p.rawX !== undefined ? p.rawX : p.x},${p.y}`);
+        const xv = csvSafeCell(p.rawX !== undefined ? p.rawX : p.x);
+        const yv = csvSafeCell(p.y);
+        rows.push(`${name},${xv},${yv}`);
       });
     });
     return rows.join("\n") + "\n";
@@ -195,7 +213,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = filename;
+    a.download = sanitizeFilename(filename);
     document.body.appendChild(a);
     a.click();
     setTimeout(() => {
@@ -981,7 +999,7 @@
         const lines = ["chart_id,solution_a,solution_b,vote,winner_provider"];
         battles.forEach((b) => {
           const w = b.vote === "left" ? b.leftKey : b.vote === "right" ? b.rightKey : (b.vote || "");
-          lines.push(`${b.chart.chart_id},${b.leftKey},${b.rightKey},${b.vote || ""},${w}`);
+          lines.push([b.chart.chart_id, b.leftKey, b.rightKey, b.vote || "", w].map(csvSafeCell).join(","));
         });
         triggerDownload("openchartbench_arena_session.csv", lines.join("\n") + "\n", "text/csv;charset=utf-8");
       });

@@ -169,7 +169,7 @@ def sync_data_sources(
 
     # 1. Compute exact pts/series density from archived predictions & sanitize parsers_leaderboard.json
     pred_files_for_stats = {
-        "deepchart": of190_dir / "predictions" / "deepchart_7978a05.json.gz",
+        "deepchart": of190_dir / "predictions" / "deepchart.json.gz",
         "reducto": of190_dir / "predictions" / "reducto_r1_chart_agent.json.gz",
         "llamaparse": of190_dir / "predictions" / "llamaparse_v2_agentic_plus.json.gz",
         "extend": of190_dir / "predictions" / "extend_2_5_perf_chart.json.gz",
@@ -245,7 +245,7 @@ def sync_data_sources(
     raw_lb38 = json.loads((of190_dir / "leaderboard_38.json").read_text(encoding="utf-8"))
     vlm_models: list[dict[str, Any]] = []
     for m in raw_lb38["models"]:
-        if m["provider"] == "deepchart" and m["id"] != "deepchart-20261209":
+        if m["provider"] == "deepchart" and m["id"] not in {"deepchart", "deepchart-20261209"}:
             continue  # Exclude internal historical checkpoints
         is_dc = m["provider"] == "deepchart"
         price = 0.003 if is_dc else float(m["list_price_usd"] if m["list_price_usd"] is not None else m["measured_cost_usd"])
@@ -364,7 +364,7 @@ def sync_data_sources(
 
     # 4. Build lightweight arena_samples.json (12 diverse of190 charts with real 5-provider downsampled curves)
     pred_files = {
-        "deepchart": of190_dir / "predictions" / "deepchart_7978a05.json.gz",
+        "deepchart": of190_dir / "predictions" / "deepchart.json.gz",
         "reducto": of190_dir / "predictions" / "reducto_r1_chart_agent.json.gz",
         "llamaparse": of190_dir / "predictions" / "llamaparse_v2_agentic_plus.json.gz",
         "extend": of190_dir / "predictions" / "extend_2_5_perf_chart.json.gz",
@@ -428,7 +428,7 @@ def sync_data_sources(
 
     # 5. Sanitize parsebench2_121.json (10 systems, clean single "DeepChart", zero internal architecture leaks)
     pb2_comp = json.loads((pb2_dir / "competitors_baseline_121.json").read_text(encoding="utf-8"))
-    pb2_dc_run = json.loads((pb2_dir / "deepchart_7978a05_run_summary.json").read_text(encoding="utf-8"))
+    pb2_dc_run = json.loads((pb2_dir / "deepchart_run_summary.json").read_text(encoding="utf-8"))
     if not (pb2_score_path and pb2_score_path.is_file()):
         raise ValueError("--sync-pb2-score is required when syncing")
     pb2_dc_score = json.loads(pb2_score_path.read_text(encoding="utf-8"))
@@ -443,7 +443,7 @@ def sync_data_sources(
             "single_unlab_63": round(pb2_dc_score["scores"]["single_unlab_line_63"]["mean"], 2),
             "multi_line_50": round(pb2_dc_score["scores"]["multi_line_50"]["mean"], 2),
             "median_latency_s": round(pb2_dc_run["page_latency_s"]["median"], 2),
-            "cost_per_page_usd": round(pb2_dc_run["api_cost_usd"]["mean_per_page"], 5),
+            "cost_per_page_usd": round(float(pb2_dc_run.get("list_price_usd_per_chart", 0.003)), 5),
         }
     ]
     for name, c in pb2_comp["competitors"].items():
@@ -943,7 +943,7 @@ def build_home(domain: str, data: dict[str, Any]) -> tuple[str, str]:
         {"parsers": data["parsers"], "vlm": data["vlm"], "parsebench2": data["parsebench2"]},
         separators=(",", ":"),
         ensure_ascii=False,
-    )
+    ).replace("</", "<\\/")
 
     body_html = f"""
     <!-- HERO -->
@@ -1331,7 +1331,7 @@ def build_home(domain: str, data: dict[str, Any]) -> tuple[str, str]:
     <script>window.OCB_DATA = {embedded_data};</script>
     """
 
-    extra_head = f'<script type="application/ld+json">{json.dumps(json_ld, ensure_ascii=False)}</script>'
+    extra_head = f'<script type="application/ld+json">{json.dumps(json_ld, ensure_ascii=False).replace("</", "<\\/")}</script>'
     html_out = render_page_shell(
         domain=domain,
         title=f"{SITE_NAME} — Can AI Read the Numbers Inside a Chart?",
@@ -1948,7 +1948,7 @@ def build_paper(domain: str, data: dict[str, Any]) -> tuple[str, str]:
     </section>
     """
 
-    extra_head = f'<script type="application/ld+json">{json.dumps(json_ld, ensure_ascii=False)}</script>'
+    extra_head = f'<script type="application/ld+json">{json.dumps(json_ld, ensure_ascii=False).replace("</", "<\\/")}</script>'
     html_out = render_page_shell(
         domain=domain,
         title=f"Technical Paper & BibTeX — {SITE_NAME}",
