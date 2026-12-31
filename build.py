@@ -1562,15 +1562,49 @@ def build_explorer(domain: str, data: dict[str, Any]) -> tuple[str, str]:
     site_url = f"https://{domain}"
     charts = data["per_chart"]["charts"]
     losses_05 = sorted([c for c in charts if c["dc_loss_pp"] > 0.5], key=lambda c: -c["dc_loss_pp"])
+    sm = data["per_chart"]["summary_means"]
+    families = sorted({c["family"] for c in charts})
+    log_n = sum(1 for c in charts if c.get("log_axis"))
+    cal_n = sum(1 for c in charts if c.get("calendar"))
+    dual_n = sum(1 for c in charts if c.get("dual_y"))
+    multi3_n = sum(1 for c in charts if (c.get("series_count") or 0) >= 3)
 
-    body_html = """
+    parser_summary_rows = "".join(
+        f"""
+              <tr class="{"row-highlight" if key == "deepchart" else ""}">
+                <td><span class="sys-name">{esc(label)}</span></td>
+                <td class="num"><strong>{sm[key]['chartinfo_pct_mean']:.2f}%</strong></td>
+                <td class="num"><strong>{sm[key]['f1_h5_pct_mean']:.2f}%</strong></td>
+                <td class="num">{sm[key]['nmae_penalized_pct_mean']:.3f}%</td>
+              </tr>"""
+        for key, label in [
+            ("deepchart", "DeepChart"),
+            ("reducto", "Reducto (r-1 + Adv. Chart Agent)"),
+            ("llamaparse", "LlamaParse (Agentic Plus v2)"),
+            ("extend", "Extend 2.5 (Perf + Adv. Chart)"),
+            ("pulse", "Pulse (Ultra-2 + /charts)"),
+        ]
+    )
+    loss_summary_rows = "".join(
+        f"""
+              <tr>
+                <td class="mono">{esc(c['chart_id'])}</td>
+                <td>{esc(c['family'])}</td>
+                <td class="num">{c['scores']['deepchart']['ci']:.2f}%</td>
+                <td>{esc(c['best_comp'])}</td>
+                <td class="num">+{c['dc_loss_pp']:.2f} pp</td>
+              </tr>"""
+        for c in losses_05
+    )
+
+    body_html = f"""
     <section class="hero hero-compact">
       <div class="container">
         <div class="eyebrow">Per-Chart Audit · 190 Native PNG Charts (CC BY 4.0)</div>
         <h1 style="font-size:clamp(24px,3vw,34px);">Per-Chart Explorer</h1>
         <p class="hero-lead" style="margin-bottom:0;">
           Inspect every single chart across DeepChart, Reducto, LlamaParse v2, Extend 2.5, and Pulse Ultra-2.
-          Click <strong>Where DeepChart Loses</strong> to audit all 20 charts where an external parser scores higher, or click any row to view the original PNG and ground-truth JSON.
+          Click <strong>Where DeepChart Loses</strong> to audit all {len(losses_05)} charts where an external parser scores higher, or click any row to view the original PNG and ground-truth JSON.
         </p>
       </div>
     </section>
@@ -1616,6 +1650,55 @@ def build_explorer(domain: str, data: dict[str, Any]) -> tuple[str, str]:
       </div>
     </section>
 
+    <section class="section" style="padding-top:8px;">
+      <div class="container">
+        <div class="section-head">
+          <h2>Corpus Summary &amp; Static Audit Snapshot (190 Charts)</h2>
+          <p class="section-sub">
+            The OpenChartBench Per-Chart Explorer spans 190 native PNG line charts across {len(families)} scientific, financial, and engineering chart families, including {multi3_n} multi-series (3+) figures, {log_n} logarithmic-axis charts, {cal_n} calendar time-series charts, and {dual_n} dual-y-axis plots. Every system is evaluated identically on PNG inputs only using calibrated ChartInfo 6b, tight F1@5, and penalized NMAE. See the <a href="../methodology/">evaluation methodology</a> or download the full dataset on the <a href="../paper/">paper &amp; artifacts page</a>.
+          </p>
+        </div>
+
+        <div class="table-wrap" style="margin-bottom:28px;">
+          <table>
+            <thead>
+              <tr>
+                <th>System (190-Chart Head-to-Head)</th>
+                <th class="num">ChartInfo 6b</th>
+                <th class="num">Tight F1@5</th>
+                <th class="num">Penalized NMAE</th>
+              </tr>
+            </thead>
+            <tbody>{parser_summary_rows}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="section-head">
+          <h3>Where DeepChart Loses (&gt;0.50 pp ChartInfo — {len(losses_05)} / 190 Charts)</h3>
+          <p class="section-sub">
+            Every chart where an external commercial document parser outscores DeepChart by more than 0.50 percentage points on ChartInfo 6b, published openly so practitioners can inspect failure modes directly.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Chart ID</th>
+                <th>Family</th>
+                <th class="num">DeepChart CI</th>
+                <th>Winning Parser</th>
+                <th class="num">Margin</th>
+              </tr>
+            </thead>
+            <tbody>{loss_summary_rows}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <div id="chart-modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-chart-id">
       <div class="modal">
         <div class="modal-header">
@@ -1646,7 +1729,6 @@ def build_explorer(domain: str, data: dict[str, Any]) -> tuple[str, str]:
         extra_scripts='<script src="../assets/explorer.js"></script>',
     )
 
-    sm = data["per_chart"]["summary_means"]
     md_lines = [
         f"# Per-Chart Explorer (190 Charts) — {SITE_NAME}",
         "",
@@ -2121,11 +2203,16 @@ def build_llms_txt(domain: str, data: dict[str, Any]) -> str:
 
 def build_robots_txt(domain: str) -> str:
     site_url = f"https://{domain}"
-    bots = [
-        "Googlebot", "Bingbot", "GPTBot", "OAI-SearchBot", "ChatGPT-User",
+    search_bots = ["Googlebot", "Bingbot"]
+    ai_and_other_bots = [
+        "GPTBot", "OAI-SearchBot", "ChatGPT-User",
         "ClaudeBot", "Claude-SearchBot", "PerplexityBot", "Applebot", "*",
     ]
-    blocks = [f"User-agent: {b}\nAllow: /\n" for b in bots]
+    blocks = [
+        f"User-agent: {b}\nAllow: /\nDisallow: /*.md$\nDisallow: /index.md\n"
+        for b in search_bots
+    ]
+    blocks.extend(f"User-agent: {b}\nAllow: /\n" for b in ai_and_other_bots)
     blocks.append(f"Sitemap: {site_url}/sitemap.xml\n")
     return "\n".join(blocks)
 
